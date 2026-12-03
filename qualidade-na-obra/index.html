@@ -82,12 +82,12 @@ h2 b { color: var(--azul); font-weight: 800; }
 
 .passo { display: none; width: 100%; max-width: 980px; flex-direction: column; align-items: center; }
 .passo.ativo { display: flex; }
-.passo input[type=text], #in-funcao-outra, #in-empreiteira {
+.passo input[type=text], #in-funcao-outra, #in-empreiteira, #in-obra-outra {
   width: 100%; max-width: 720px; font-size: 32px; padding: 18px 22px; border-radius: var(--raio);
   border: 3px solid var(--cinza-2); background: #fff; text-align: center; outline: none;
 }
 .passo input:focus { border-color: var(--azul); }
-#in-funcao-outra, #in-empreiteira { margin-top: 18px; font-size: 26px; }
+#in-funcao-outra, #in-empreiteira, #in-obra-outra { margin-top: 18px; font-size: 26px; }
 .erro { color: var(--errado); font-size: 20px; font-weight: 700; min-height: 28px; margin: 12px 0 0; }
 
 .grade { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; width: 100%; }
@@ -203,7 +203,8 @@ h2 b { color: var(--azul); font-weight: 800; }
   .rodape { position: static; margin-top: 24px; width: 100%; }
   .topo-tv { position: static; margin-bottom: 16px; }
   .grade { grid-template-columns: repeat(2, 1fr); }
-  .passo input[type=text], #in-funcao-outra, #in-empreiteira { font-size: 22px; padding: 14px; }
+  .passo input[type=text], #in-funcao-outra, #in-empreiteira, #in-obra-outra { font-size: 22px; padding: 14px; }
+  .grade-2 .opcao-grade { font-size: 20px; min-height: 76px; }
   .btn-grande { font-size: 22px; padding: 14px 28px; min-width: 0; }
   .btn-gigante { font-size: 24px; padding: 16px 36px; }
   .lista-dicas { font-size: 20px; line-height: 1.6; }
@@ -236,6 +237,13 @@ h2 b { color: var(--azul); font-weight: 800; }
     <button class="btn btn-claro" id="cad-voltar">◀ Voltar</button>
     <div class="passos" id="cad-passos"></div>
     <span></span>
+  </div>
+
+  <div class="passo" data-passo="obra">
+    <h2>Em qual <b>obra</b> você está?</h2>
+    <div class="grade grade-2" id="grade-obras"></div>
+    <input id="in-obra-outra" type="text" class="escondido" placeholder="Nome da obra">
+    <p class="erro" id="erro-obra"></p>
   </div>
 
   <div class="passo" data-passo="nome">
@@ -374,7 +382,7 @@ window.__SENHAS_IMG = {"balde": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0c
    Depois de mudar este arquivo, rode gerar-apk.bat de novo.
    ============================================================ */
 window.APP_CONFIG = {
-  versao: '4.1.0',
+  versao: '4.2.0',
 
 
   // Endereço do Apps Script que grava as respostas na planilha.
@@ -382,6 +390,14 @@ window.APP_CONFIG = {
 
   // Senha da tela de configurações (⚙). Troque antes de distribuir.
   pinAdmin: '2468',
+
+  // Obras que aparecem para escolher quando o link não traz ?obra=
+  obras: [
+    'Grajaú Samba Residencial',
+    'Super Conceito Califórnia',
+    'Essenza Conceito Taboão',
+    'Signature Conceito Taboão'
+  ],
 
   // Botões da pergunta "Qual é a sua função?"
   funcoes: [
@@ -620,7 +636,7 @@ window.PERGUNTAS = [
   function novaSessao() {
     S = {
       id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-      inicio: new Date(), nome: '', cpf: '', funcao: '', empresa: '',
+      inicio: new Date(), obra: '', nome: '', cpf: '', funcao: '', empresa: '',
       respostas: {}, desafiosFeitos: {}, senhaDePrimeira: {}, errosSenha: {}
     };
   }
@@ -636,7 +652,7 @@ window.PERGUNTAS = [
   $('btn-comecar').onclick = () => { novaSessao(); abrirCadastro(); };
 
   /* ---------------- cadastro ---------------- */
-  const PASSOS = ['nome', 'cpf', 'funcao', 'empresa', 'pronto'];
+  let PASSOS = ['nome', 'cpf', 'funcao', 'empresa', 'pronto'];
   let passo = 0;
 
   function montarFuncoes() {
@@ -653,6 +669,20 @@ window.PERGUNTAS = [
       g.appendChild(b);
     });
   }
+  function montarObras() {
+    const g = $('grade-obras'); g.innerHTML = '';
+    (CFG.obras || []).concat(['Outra']).forEach((o) => {
+      const b = document.createElement('button');
+      b.className = 'opcao-grade'; b.textContent = o === 'Outra' ? 'Outra obra' : o; b.dataset.valor = o;
+      b.onclick = () => {
+        g.querySelectorAll('.opcao-grade').forEach((x) => x.classList.toggle('sel', x === b));
+        $('in-obra-outra').classList.toggle('escondido', o !== 'Outra');
+        if (o === 'Outra') $('in-obra-outra').focus();
+        $('erro-obra').textContent = '';
+      };
+      g.appendChild(b);
+    });
+  }
   $('grade-empresa').querySelectorAll('.opcao-grade').forEach((b) => {
     b.onclick = () => {
       $('grade-empresa').querySelectorAll('.opcao-grade').forEach((x) => x.classList.toggle('sel', x === b));
@@ -663,8 +693,9 @@ window.PERGUNTAS = [
   });
 
   function abrirCadastro() {
-    $('in-nome').value = ''; $('in-cpf').value = ''; $('in-funcao-outra').value = ''; $('in-empreiteira').value = '';
-    $('in-funcao-outra').classList.add('escondido'); $('in-empreiteira').classList.add('escondido');
+    $('in-nome').value = ''; $('in-cpf').value = ''; $('in-funcao-outra').value = ''; $('in-empreiteira').value = ''; $('in-obra-outra').value = '';
+    $('in-funcao-outra').classList.add('escondido'); $('in-empreiteira').classList.add('escondido'); $('in-obra-outra').classList.add('escondido');
+    PASSOS = (obraAtual() ? [] : ['obra']).concat(['nome', 'cpf', 'funcao', 'empresa', 'pronto']);
     document.querySelectorAll('#tela-cadastro .opcao-grade').forEach((x) => x.classList.remove('sel'));
     document.querySelectorAll('#tela-cadastro .erro').forEach((x) => (x.textContent = ''));
     passo = 0; mostrarPasso(); mostrar('tela-cadastro');
@@ -680,7 +711,7 @@ window.PERGUNTAS = [
   }
   $('cad-voltar').onclick = () => { if (passo === 0) irParaInicio(); else { passo--; mostrarPasso(); } };
   $('cad-proximo').onclick = avancarCadastro;
-  ['in-nome', 'in-cpf', 'in-funcao-outra', 'in-empreiteira'].forEach((id) =>
+  ['in-nome', 'in-cpf', 'in-funcao-outra', 'in-empreiteira', 'in-obra-outra'].forEach((id) =>
     $(id).addEventListener('keydown', (e) => { if (e.key === 'Enter') avancarCadastro(); }));
 
   $('in-cpf').addEventListener('input', (e) => {
@@ -691,6 +722,13 @@ window.PERGUNTAS = [
 
   function avancarCadastro() {
     const p = PASSOS[passo];
+    if (p === 'obra') {
+      const sel = document.querySelector('#grade-obras .sel');
+      if (!sel) { $('erro-obra').textContent = 'Toque na sua obra.'; return; }
+      let o = sel.dataset.valor;
+      if (o === 'Outra') { o = $('in-obra-outra').value.trim().slice(0, 120); if (!o) { $('erro-obra').textContent = 'Escreva o nome da obra.'; return; } }
+      S.obra = o;
+    }
     if (p === 'nome') {
       const n = $('in-nome').value.trim().replace(/\s+/g, ' ');
       if (n.split(' ').length < 2 || n.length < 5) { $('erro-nome').textContent = 'Escreva o nome e o sobrenome.'; return; }
@@ -858,7 +896,7 @@ window.PERGUNTAS = [
     const aj = ajustes();
     const reg = {
       data: dataBR(S.inicio), nome: S.nome, cpf: S.cpf, funcao: S.funcao, empresa: S.empresa,
-      obra: obraAtual() || '(obra não informada)', tablet: (aj.teste ? '[TESTE] ' : '') + aparelhoAtual(),
+      obra: S.obra || obraAtual() || '(obra não informada)', tablet: (aj.teste ? '[TESTE] ' : '') + aparelhoAtual(),
       acertos: acertos, total: total, nota: nota,
       duracao: Math.floor(seg / 60) + ' min ' + (seg % 60) + ' s',
       senhas: senhas, versao: CFG.versao, sessao: S.id
@@ -957,6 +995,7 @@ window.PERGUNTAS = [
 
   /* ---------------- partida ---------------- */
   montarFuncoes();
+  montarObras();
   irParaInicio();
 })();
 
