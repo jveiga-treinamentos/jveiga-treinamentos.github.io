@@ -382,7 +382,7 @@ window.__SENHAS_IMG = {"balde": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0c
    Depois de mudar este arquivo, rode gerar-apk.bat de novo.
    ============================================================ */
 window.APP_CONFIG = {
-  versao: '4.2.0',
+  versao: '4.3.0',
 
 
   // Endereço do Apps Script que grava as respostas na planilha.
@@ -390,6 +390,9 @@ window.APP_CONFIG = {
 
   // Senha da tela de configurações (⚙). Troque antes de distribuir.
   pinAdmin: '2468',
+
+  // Nome do treinamento: precisa ser IGUAL ao título do treinamento no portal.
+  treinamento: 'Política da Qualidade',
 
   // Obras que aparecem para escolher quando o link não traz ?obra=
   obras: [
@@ -899,7 +902,7 @@ window.PERGUNTAS = [
       obra: S.obra || obraAtual() || '(obra não informada)', tablet: (aj.teste ? '[TESTE] ' : '') + aparelhoAtual(),
       acertos: acertos, total: total, nota: nota,
       duracao: Math.floor(seg / 60) + ' min ' + (seg % 60) + ' s',
-      senhas: senhas, versao: CFG.versao, sessao: S.id
+      senhas: senhas, versao: CFG.versao, sessao: S.id, treinamento: CFG.treinamento
     };
     PERGUNTAS.forEach((p) => {
       const r = S.respostas[p.id];
@@ -971,7 +974,7 @@ window.PERGUNTAS = [
     const aj = ajustes();
     const reg = { data: dataBR(new Date()), nome: 'TESTE DO SISTEMA', cpf: '000.000.000-00', funcao: 'Teste', empresa: 'Teste',
       obra: obraAtual() || '(obra não informada)', tablet: '[TESTE] ' + aparelhoAtual(), acertos: 0, total: PERGUNTAS.length,
-      nota: 0, duracao: '0', senhas: 0, versao: CFG.versao, sessao: 'teste-' + Date.now().toString(36) };
+      nota: 0, duracao: '0', senhas: 0, versao: CFG.versao, sessao: 'teste-' + Date.now().toString(36), treinamento: CFG.treinamento };
     PERGUNTAS.forEach((p) => { reg[p.id] = 'TESTE'; });
     try { await enviarRegistro(reg); $('adm-msg').textContent = '✔ Teste salvo. Confira a linha "TESTE DO SISTEMA" na planilha.'; }
     catch (e) { $('adm-msg').textContent = '✘ Falhou: ' + e.message; }
