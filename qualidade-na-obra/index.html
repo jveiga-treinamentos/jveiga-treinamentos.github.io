@@ -252,10 +252,10 @@ h2 b { color: var(--azul); font-weight: 800; }
     <p class="erro" id="erro-nome"></p>
   </div>
 
-  <div class="passo" data-passo="cpf">
-    <h2>Qual é o seu <b>CPF</b>?</h2>
-    <input id="in-cpf" type="text" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" maxlength="14">
-    <p class="erro" id="erro-cpf"></p>
+  <div class="passo" data-passo="nascimento">
+    <h2>Qual é a sua <b>data de nascimento</b>?</h2>
+    <input id="in-nasc" type="text" inputmode="numeric" autocomplete="off" placeholder="dd/mm/aaaa" maxlength="10">
+    <p class="erro" id="erro-nasc"></p>
   </div>
 
   <div class="passo" data-passo="funcao">
@@ -289,7 +289,7 @@ h2 b { color: var(--azul); font-weight: 800; }
   </div>
 </section>
 
-<!-- ============ OLHE PARA A TV (espera da senha) ============ -->
+<!-- ============ OLHE PARA A TV (espera do desafio) ============ -->
 <section id="tela-tv" class="tela tela-azul">
   <div class="topo topo-tv">
     <button class="btn btn-escuro" id="btn-sair">✕ Sair</button>
@@ -298,9 +298,8 @@ h2 b { color: var(--azul); font-weight: 800; }
   </div>
   <div class="tv-icone">📺</div>
   <h1 class="tv-titulo">Olhe para a TV</h1>
-  <p class="sub">Quando aparecer a <b>SENHA</b>, toque no desenho igual:</p>
-  <div class="senhas" id="senhas"></div>
-  <p class="erro-tv" id="erro-senha"></p>
+    <p class="sub">Quando aparecer o <b>DESAFIO</b> na TV, toque aqui:</p>
+    <button class="btn btn-claro" id="btn-responder">Responder ›</button>
 </section>
 
 <!-- ============ PERGUNTA (por cima do vídeo) ============ -->
@@ -373,7 +372,6 @@ h2 b { color: var(--azul); font-weight: 800; }
 
 <script>
 
-window.__SENHAS_IMG = {"balde": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBmaWxsPSIjRkZGRkZGIj48cGF0aCBkPSJNMjUgNDAgQzI1IDEwIDc1IDEwIDc1IDQwIiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iNSIvPjxwYXRoIGQ9Ik0yNCA0MCBINzYgTDY5IDg4IEgzMSBaIi8+PHJlY3QgeD0iMTkiIHk9IjM1IiB3aWR0aD0iNjIiIGhlaWdodD0iOSIgcng9IjQiLz48cmVjdCB4PSIyNyIgeT0iNTYiIHdpZHRoPSI0NiIgaGVpZ2h0PSI0IiBmaWxsPSIjMTIyNkFBIiBvcGFjaXR5PSIuMzUiLz48L3N2Zz4K", "bota": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBmaWxsPSIjRkZGRkZGIj48cGF0aCBkPSJNMzAgMTIgSDU4IFY1NiBMODAgNjQgQzg4IDY3IDkyIDcyIDkyIDgwIFY4NCBIMjAgVjc4IEMyMCA3MCAzMCA2NCAzMCA1NiBaIi8+PHJlY3QgeD0iMTgiIHk9Ijg0IiB3aWR0aD0iNzYiIGhlaWdodD0iOCIgcng9IjMiLz48cmVjdCB4PSIzMCIgeT0iMjAiIHdpZHRoPSIyOCIgaGVpZ2h0PSI0IiBmaWxsPSIjMTIyNkFBIiBvcGFjaXR5PSIuMzUiLz48cmVjdCB4PSIzMCIgeT0iMzAiIHdpZHRoPSIyOCIgaGVpZ2h0PSI0IiBmaWxsPSIjMTIyNkFBIiBvcGFjaXR5PSIuMzUiLz48L3N2Zz4K", "capacete": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBmaWxsPSIjRkZGRkZGIj48cGF0aCBkPSJNMTYgNjQgQzE2IDM4IDMxIDIyIDUwIDIyIEM2OSAyMiA4NCAzOCA4NCA2NCBaIi8+PHJlY3QgeD0iOCIgeT0iNjIiIHdpZHRoPSI4NCIgaGVpZ2h0PSIxMCIgcng9IjUiLz48cmVjdCB4PSI0NCIgeT0iMjIiIHdpZHRoPSIxMiIgaGVpZ2h0PSI0MCIgZmlsbD0iIzEyMjZBQSIgb3BhY2l0eT0iLjM1Ii8+PHBhdGggZD0iTTUwIDIyIEM0MCAyMiAzMyAzMCAzMCA0MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTIyNkFBIiBzdHJva2Utd2lkdGg9IjMiIG9wYWNpdHk9Ii4zNSIvPjwvc3ZnPgo=", "lanterna": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBmaWxsPSIjRkZGRkZGIj48cGF0aCBkPSJNNzIgMzggTDk0IDI0IFY3NiBMNzIgNjIgWiIgb3BhY2l0eT0iLjQ1Ii8+PHJlY3QgeD0iOCIgeT0iNDAiIHdpZHRoPSI0OCIgaGVpZ2h0PSIyMCIgcng9IjYiLz48cGF0aCBkPSJNNTQgMzYgTDcwIDMwIFY3MCBMNTQgNjQgWiIvPjxyZWN0IHg9IjI0IiB5PSIzNSIgd2lkdGg9IjEyIiBoZWlnaHQ9IjYiIHJ4PSIyIi8+PC9zdmc+Cg==", "luva": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBmaWxsPSIjRkZGRkZGIj48cmVjdCB4PSIyNCIgeT0iNDYiIHdpZHRoPSIxMSIgaGVpZ2h0PSIzMCIgcng9IjUuNSIgdHJhbnNmb3JtPSJyb3RhdGUoLTI4IDMwIDc2KSIvPjxyZWN0IHg9IjMxIiB5PSI0MiIgd2lkdGg9IjQyIiBoZWlnaHQ9IjQwIiByeD0iOSIvPjxyZWN0IHg9IjMxIiB5PSIyMCIgd2lkdGg9IjkiIGhlaWdodD0iMzQiIHJ4PSI0LjUiLz48cmVjdCB4PSI0MiIgeT0iMTMiIHdpZHRoPSI5IiBoZWlnaHQ9IjM4IiByeD0iNC41Ii8+PHJlY3QgeD0iNTMiIHk9IjE1IiB3aWR0aD0iOSIgaGVpZ2h0PSIzNiIgcng9IjQuNSIvPjxyZWN0IHg9IjY0IiB5PSIyMyIgd2lkdGg9IjkiIGhlaWdodD0iMzAiIHJ4PSI0LjUiLz48cmVjdCB4PSIyOSIgeT0iODAiIHdpZHRoPSI0NiIgaGVpZ2h0PSIxMiIgcng9IjMiLz48cmVjdCB4PSIyOSIgeT0iODQiIHdpZHRoPSI0NiIgaGVpZ2h0PSIzIiBmaWxsPSIjMTIyNkFBIiBvcGFjaXR5PSIuMzUiLz48L3N2Zz4K", "martelo": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBmaWxsPSIjRkZGRkZGIj48cmVjdCB4PSI0NSIgeT0iMzQiIHdpZHRoPSIxMSIgaGVpZ2h0PSI1OCIgcng9IjUiLz48cmVjdCB4PSIxMCIgeT0iMTIiIHdpZHRoPSIxNiIgaGVpZ2h0PSIzMCIgcng9IjMiLz48cmVjdCB4PSIyNCIgeT0iMTgiIHdpZHRoPSI0MCIgaGVpZ2h0PSIxOCIgcng9IjIiLz48cGF0aCBkPSJNNjIgMTggQzc2IDE4IDg2IDI2IDkyIDQwIEM4MiAzNCA3NCAzNCA2MiAzNiBaIi8+PHJlY3QgeD0iNDUiIHk9IjcyIiB3aWR0aD0iMTEiIGhlaWdodD0iMyIgZmlsbD0iIzEyMjZBQSIgb3BhY2l0eT0iLjM1Ii8+PC9zdmc+Cg==", "tijolo": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBmaWxsPSIjRkZGRkZGIj48cmVjdCB4PSI4IiB5PSIzMCIgd2lkdGg9Ijg0IiBoZWlnaHQ9IjQyIiByeD0iNSIvPjxnIGZpbGw9IiMxMjI2QUEiPjxjaXJjbGUgY3g9IjI5IiBjeT0iNTEiIHI9IjciLz48Y2lyY2xlIGN4PSI1MCIgY3k9IjUxIiByPSI3Ii8+PGNpcmNsZSBjeD0iNzEiIGN5PSI1MSIgcj0iNyIvPjwvZz48L3N2Zz4K", "trena": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBmaWxsPSIjRkZGRkZGIj48cmVjdCB4PSIxMCIgeT0iMjQiIHdpZHRoPSI1NCIgaGVpZ2h0PSI1NCIgcng9IjE0Ii8+PGNpcmNsZSBjeD0iMzciIGN5PSI1MSIgcj0iMTEiIGZpbGw9IiMxMjI2QUEiLz48Y2lyY2xlIGN4PSIzNyIgY3k9IjUxIiByPSI0Ii8+PHJlY3QgeD0iNTgiIHk9IjY0IiB3aWR0aD0iMzAiIGhlaWdodD0iMTIiIHJ4PSIyIi8+PHJlY3QgeD0iODUiIHk9IjU4IiB3aWR0aD0iNiIgaGVpZ2h0PSIyMiIgcng9IjIiLz48ZyBmaWxsPSIjMTIyNkFBIj48cmVjdCB4PSI2NiIgeT0iNjYiIHdpZHRoPSIyIiBoZWlnaHQ9IjYiLz48cmVjdCB4PSI3MyIgeT0iNjYiIHdpZHRoPSIyIiBoZWlnaHQ9IjYiLz48cmVjdCB4PSI4MCIgeT0iNjYiIHdpZHRoPSIyIiBoZWlnaHQ9IjYiLz48L2c+PC9zdmc+Cg=="};
 
 </script>
 <script>
@@ -418,38 +416,25 @@ window.APP_CONFIG = {
 <script>
 /* ============================================================
    DESAFIOS E PERGUNTAS DO TREINAMENTO
-   O vídeo passa na TV. Antes de cada pergunta aparece na TV uma
-   cartela "DESAFIO" com uma SENHA desenhada. No tablet, a pessoa
-   toca no desenho igual para liberar a(s) pergunta(s) do desafio.
+  O vídeo passa na TV. Antes de cada pergunta aparece na TV uma
+  cartela "DESAFIO". No tablet, a pessoa toca em "Responder"
+  para abrir a(s) pergunta(s) daquele desafio.
 
-   - SENHAS: os 8 desenhos (arquivos em img/senhas/<id>.svg).
-     Os mesmos desenhos precisam aparecer no vídeo.
-   - DESAFIOS: ordem do vídeo e qual senha cada um usa.
+  - DESAFIOS: ordem do vídeo e título de cada desafio.
    - PERGUNTAS: certa = resposta certa; erradas = as outras.
      (O app embaralha a ordem para cada pessoa.)
    - Se mudar/adicionar perguntas aqui, mude também o script do
      Google Forms (google-forms/CriarFormulario.gs).
    ============================================================ */
-window.SENHAS = [
-  { id: 'capacete', nome: 'CAPACETE' },
-  { id: 'trena',    nome: 'TRENA' },
-  { id: 'tijolo',   nome: 'TIJOLO' },
-  { id: 'luva',     nome: 'LUVA' },
-  { id: 'balde',    nome: 'BALDE' },
-  { id: 'martelo',  nome: 'MARTELO' },
-  { id: 'lanterna', nome: 'LANTERNA' },
-  { id: 'bota',     nome: 'BOTA' }
-];
-
 window.DESAFIOS = [
-  { n: 1, senha: 'capacete', titulo: 'Os 5 compromissos' },
-  { n: 2, senha: 'trena',    titulo: 'A instrução de serviço' },
-  { n: 3, senha: 'tijolo',   titulo: 'Fazer certo da primeira vez' },
-  { n: 4, senha: 'luva',     titulo: 'Qualidade e segurança' },
-  { n: 5, senha: 'balde',    titulo: 'GD: a reunião de todo dia' },
-  { n: 6, senha: 'martelo',  titulo: 'Para, avisa, pergunta' },
-  { n: 7, senha: 'lanterna', titulo: 'Inspeções e sugestões' },
-  { n: 8, senha: 'bota',     titulo: 'Desafio final' }
+  { n: 1, titulo: 'Os 5 compromissos' },
+  { n: 2, titulo: 'A instrução de serviço' },
+  { n: 3, titulo: 'Fazer certo da primeira vez' },
+  { n: 4, titulo: 'Qualidade e segurança' },
+  { n: 5, titulo: 'GD: a reunião de todo dia' },
+  { n: 6, titulo: 'Para, avisa, pergunta' },
+  { n: 7, titulo: 'Inspeções e sugestões' },
+  { n: 8, titulo: 'Desafio final' }
 ];
 
 window.PERGUNTAS = [
@@ -478,7 +463,7 @@ window.PERGUNTAS = [
     id: 'p4', desafio: 3, icone: '🧱',
     texto: 'O que acontece quando um serviço precisa ser refeito?',
     certa: 'Perde material, tempo e atrasa a obra',
-    erradas: ['Nada, é só fazer de novo', 'Fica melhor, então vale a pena'],
+    erradas: ['Nada, é só fazer de novo', 'Acontece nas melhores famílias'],
     explicacao: 'Retrabalho joga fora material e tempo. Fez certo, fez uma vez só.'
   },
   {
@@ -517,7 +502,6 @@ window.PERGUNTAS = [
     explicacao: 'Qualidade é o trabalho de cada um.'
   }
 ];
-
 </script>
 <script>
 /* Treinamento Qualidade na Obra — Jeronimo da Veiga
@@ -529,7 +513,6 @@ window.PERGUNTAS = [
   const CFG = window.APP_CONFIG;
   const PERGUNTAS = window.PERGUNTAS;
   const DESAFIOS = window.DESAFIOS;
-  const SENHAS = window.SENHAS;
   const $ = (id) => document.getElementById(id);
   const ehNativo = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 
@@ -639,7 +622,7 @@ window.PERGUNTAS = [
   function novaSessao() {
     S = {
       id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-      inicio: new Date(), obra: '', nome: '', cpf: '', funcao: '', empresa: '',
+      inicio: new Date(), obra: '', nome: '', nascimento: '', funcao: '', empresa: '',
       respostas: {}, desafiosFeitos: {}, senhaDePrimeira: {}, errosSenha: {}
     };
   }
@@ -655,7 +638,7 @@ window.PERGUNTAS = [
   $('btn-comecar').onclick = () => { novaSessao(); abrirCadastro(); };
 
   /* ---------------- cadastro ---------------- */
-  let PASSOS = ['nome', 'cpf', 'funcao', 'empresa', 'pronto'];
+  let PASSOS = ['nome', 'nascimento', 'funcao', 'empresa', 'pronto'];
   let passo = 0;
 
   function montarFuncoes() {
@@ -696,9 +679,9 @@ window.PERGUNTAS = [
   });
 
   function abrirCadastro() {
-    $('in-nome').value = ''; $('in-cpf').value = ''; $('in-funcao-outra').value = ''; $('in-empreiteira').value = ''; $('in-obra-outra').value = '';
+    $('in-nome').value = ''; $('in-nasc').value = ''; $('in-funcao-outra').value = ''; $('in-empreiteira').value = ''; $('in-obra-outra').value = '';
     $('in-funcao-outra').classList.add('escondido'); $('in-empreiteira').classList.add('escondido'); $('in-obra-outra').classList.add('escondido');
-    PASSOS = (obraAtual() ? [] : ['obra']).concat(['nome', 'cpf', 'funcao', 'empresa', 'pronto']);
+    PASSOS = (obraAtual() ? [] : ['obra']).concat(['nome', 'nascimento', 'funcao', 'empresa', 'pronto']);
     document.querySelectorAll('#tela-cadastro .opcao-grade').forEach((x) => x.classList.remove('sel'));
     document.querySelectorAll('#tela-cadastro .erro').forEach((x) => (x.textContent = ''));
     passo = 0; mostrarPasso(); mostrar('tela-cadastro');
@@ -709,18 +692,18 @@ window.PERGUNTAS = [
     const ultimo = PASSOS[passo] === 'pronto';
     $('cad-proximo').textContent = ultimo ? '▶  ESTOU PRONTO' : 'Próximo ▶';
     if (ultimo) $('txt-pronto').innerHTML = 'Tudo certo, <b>' + primeiroNome(S.nome) + '</b>!';
-    const foco = { nome: 'in-nome', cpf: 'in-cpf' }[PASSOS[passo]];
+    const foco = { nome: 'in-nome', nascimento: 'in-nasc' }[PASSOS[passo]];
     if (foco) setTimeout(() => $(foco).focus(), 150); else if (document.activeElement) document.activeElement.blur();
   }
   $('cad-voltar').onclick = () => { if (passo === 0) irParaInicio(); else { passo--; mostrarPasso(); } };
   $('cad-proximo').onclick = avancarCadastro;
-  ['in-nome', 'in-cpf', 'in-funcao-outra', 'in-empreiteira', 'in-obra-outra'].forEach((id) =>
+  ['in-nome', 'in-nasc', 'in-funcao-outra', 'in-empreiteira', 'in-obra-outra'].forEach((id) =>
     $(id).addEventListener('keydown', (e) => { if (e.key === 'Enter') avancarCadastro(); }));
 
-  $('in-cpf').addEventListener('input', (e) => {
-    const d = e.target.value.replace(/\D/g, '').slice(0, 11);
-    e.target.value = d.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})\.(\d{3})(\d)/, '$1.$2.$3').replace(/\.(\d{3})(\d{1,2})$/, '.$1-$2');
-    $('erro-cpf').textContent = '';
+  $('in-nasc').addEventListener('input', (e) => {
+    const d = e.target.value.replace(/\D/g, '').slice(0, 8);
+    e.target.value = d.replace(/^(\d{2})(\d)/, '$1/$2').replace(/^(\d{2})\/(\d{2})(\d)/, '$1/$2/$3');
+    $('erro-nasc').textContent = '';
   });
 
   function avancarCadastro() {
@@ -738,10 +721,12 @@ window.PERGUNTAS = [
       S.nome = n.replace(/\S+/g, (w) => (w.length > 2 ? w[0].toUpperCase() + w.slice(1).toLowerCase() : w.toLowerCase()))
         .replace(/^./, (c) => c.toUpperCase());
     }
-    if (p === 'cpf') {
-      const c = $('in-cpf').value.replace(/\D/g, '');
-      if (!cpfValido(c)) { $('erro-cpf').textContent = 'Esse CPF não está certo. Confira os números.'; return; }
-      S.cpf = c.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+    if (p === 'nascimento') {
+      const m = $('in-nasc').value.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      const dt = m ? new Date(+m[3], +m[2] - 1, +m[1]) : null;
+      const ano = new Date().getFullYear();
+      if (!m || dt.getDate() !== +m[1] || dt.getMonth() !== +m[2] - 1 || +m[3] < ano - 90 || +m[3] > ano - 14) { $('erro-nasc').textContent = 'Confira a data. Escreva dia, mês e ano, assim: 25/03/1990.'; return; }
+      S.nascimento = m[1] + '/' + m[2] + '/' + m[3];
     }
     if (p === 'funcao') {
       const sel = document.querySelector('#grade-funcoes .sel');
@@ -763,15 +748,6 @@ window.PERGUNTAS = [
     passo++; mostrarPasso();
   }
 
-  function cpfValido(c) {
-    if (!/^\d{11}$/.test(c) || /^(\d)\1{10}$/.test(c)) return false;
-    for (let t = 9; t < 11; t++) {
-      let s = 0;
-      for (let i = 0; i < t; i++) s += Number(c[i]) * (t + 1 - i);
-      if (((s * 10) % 11) % 10 !== Number(c[t])) return false;
-    }
-    return true;
-  }
   const primeiroNome = (n) => (n || '').split(' ')[0];
 
   /* ---------------- olhe para a TV + senha ---------------- */
@@ -784,33 +760,8 @@ window.PERGUNTAS = [
     if (!desafioAtual) { mostrarResultado(); return; }
     $('tv-desafio').textContent = desafioAtual.n === DESAFIOS.length ? 'Desafio final' : 'Desafio ' + desafioAtual.n + ' de ' + DESAFIOS.length;
     $('trilha').innerHTML = DESAFIOS.map((d) => '<i class="' + (S.desafiosFeitos[d.n] ? 'feito' : d === desafioAtual ? 'atual' : '') + '"></i>').join('');
-    $('erro-senha').textContent = '';
-
-    // 4 desenhos: a senha certa + 3 outros, embaralhados
-    const certa = SENHAS.find((s) => s.id === desafioAtual.senha);
-    const outras = embaralhar(SENHAS.filter((s) => s.id !== certa.id)).slice(0, 3);
-    const box = $('senhas'); box.innerHTML = '';
-    embaralhar([certa].concat(outras)).forEach((s) => {
-      const b = document.createElement('button');
-      b.className = 'senha' + (ajustes().teste && s === certa ? ' dica' : '');
-      b.innerHTML = '<img alt="" src="' + window.__SENHAS_IMG[s.id] + '"><span></span>';
-      b.lastChild.textContent = s.nome;
-      b.onclick = () => escolherSenha(b, s);
-      box.appendChild(b);
-    });
+    $('btn-responder').onclick = () => abrirPerguntas(desafioAtual);
     mostrar('tela-tv');
-  }
-
-  function escolherSenha(botao, s) {
-    const n = desafioAtual.n;
-    if (s.id !== desafioAtual.senha) {
-      S.errosSenha[n] = (S.errosSenha[n] || 0) + 1;
-      botao.classList.remove('errada'); void botao.offsetWidth; botao.classList.add('errada');
-      $('erro-senha').textContent = 'Essa não é a senha. Olhe a TV de novo!';
-      return;
-    }
-    S.senhaDePrimeira[n] = !S.errosSenha[n];
-    abrirPerguntas(desafioAtual);
   }
 
   /* ---------------- perguntas ---------------- */
@@ -893,16 +844,15 @@ window.PERGUNTAS = [
     const total = PERGUNTAS.length;
     const acertos = PERGUNTAS.filter((p) => S.respostas[p.id] && S.respostas[p.id].acertou).length;
     const nota = Math.round(100 * acertos / total);
-    const senhas = DESAFIOS.filter((d) => S.senhaDePrimeira[d.n]).length;
     const fim = new Date();
     const seg = Math.round((fim - S.inicio) / 1000);
     const aj = ajustes();
     const reg = {
-      data: dataBR(S.inicio), nome: S.nome, cpf: S.cpf, funcao: S.funcao, empresa: S.empresa,
+      data: dataBR(S.inicio), nome: S.nome, nascimento: S.nascimento, funcao: S.funcao, empresa: S.empresa,
       obra: S.obra || obraAtual() || '(obra não informada)', tablet: (aj.teste ? '[TESTE] ' : '') + aparelhoAtual(),
       acertos: acertos, total: total, nota: nota,
       duracao: Math.floor(seg / 60) + ' min ' + (seg % 60) + ' s',
-      senhas: senhas, versao: CFG.versao, sessao: S.id, treinamento: CFG.treinamento
+      versao: CFG.versao, sessao: S.id, treinamento: CFG.treinamento
     };
     PERGUNTAS.forEach((p) => {
       const r = S.respostas[p.id];
@@ -972,7 +922,7 @@ window.PERGUNTAS = [
     $('adm-salvar').click();
     $('adm-msg').textContent = '⏳ Enviando teste...';
     const aj = ajustes();
-    const reg = { data: dataBR(new Date()), nome: 'TESTE DO SISTEMA', cpf: '000.000.000-00', funcao: 'Teste', empresa: 'Teste',
+    const reg = { data: dataBR(new Date()), nome: 'TESTE DO SISTEMA', nascimento: '01/01/2000', funcao: 'Teste', empresa: 'Teste',
       obra: obraAtual() || '(obra não informada)', tablet: '[TESTE] ' + aparelhoAtual(), acertos: 0, total: PERGUNTAS.length,
       nota: 0, duracao: '0', senhas: 0, versao: CFG.versao, sessao: 'teste-' + Date.now().toString(36), treinamento: CFG.treinamento };
     PERGUNTAS.forEach((p) => { reg[p.id] = 'TESTE'; });
