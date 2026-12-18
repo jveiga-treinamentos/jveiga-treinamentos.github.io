@@ -128,6 +128,11 @@ h2 b { color: var(--azul); font-weight: 800; }
 .feedback-texto strong { display: block; font-size: 30px; }
 .feedback.ok strong { color: var(--certo); }
 .feedback.nok strong { color: var(--errado); }
+.btn-ouvir-peq { font-size: 18px; padding: 10px 16px; }
+.tela-azul .btn-ouvir-peq { margin: 14px 0 10px; }
+.feedback-botoes { display: flex; flex-direction: column; gap: 10px; }
+.tarja-versao { position: fixed; left: 50%; bottom: 4px; transform: translateX(-50%); z-index: 5; pointer-events: none; user-select: none;
+  background: rgba(0,0,0,.45); color: rgba(255,255,255,.92); font-size: 11px; font-weight: 600; padding: 2px 10px; border-radius: 99px; white-space: nowrap; }
 
 /* ---------- resultado ---------- */
 .placar { width: 220px; height: 220px; border-radius: 50%; background: #fff; color: var(--azul); display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 16px 0 20px; }
@@ -193,6 +198,7 @@ h2 b { color: var(--azul); font-weight: 800; }
 </style>
 </head>
 <body>
+<div class="tarja-versao" id="tarja-versao"></div>
 
 <!-- ============ INÍCIO ============ -->
 <section id="tela-inicio" class="tela tela-azul ativa">
@@ -201,6 +207,7 @@ h2 b { color: var(--azul); font-weight: 800; }
   <p class="sub">Responda aqui no celular ou tablet</p>
   <p class="obra-nome" id="obra-nome"></p>
   <button class="btn btn-branco btn-gigante" id="btn-comecar">▶&nbsp; COMEÇAR</button>
+  <button class="btn btn-claro btn-ouvir-peq" id="ouvir-inicio">🔊 Ouvir</button>
   <div class="rodape">
     <span id="pendentes"></span>
     <button class="btn-engrenagem" id="btn-admin" aria-label="Configurações">⚙</button>
@@ -212,7 +219,7 @@ h2 b { color: var(--azul); font-weight: 800; }
   <div class="topo">
     <button class="btn btn-claro" id="cad-voltar">◀ Voltar</button>
     <div class="passos" id="cad-passos"></div>
-    <span></span>
+    <button class="btn btn-claro btn-ouvir-peq" id="ouvir-cad">🔊 Ouvir</button>
   </div>
 
   <div class="passo" data-passo="obra">
@@ -281,7 +288,10 @@ h2 b { color: var(--azul); font-weight: 800; }
       <strong id="feedback-titulo"></strong>
       <span id="feedback-expl"></span>
     </div>
-    <button class="btn btn-azul btn-grande" id="btn-continuar">Continuar ▶</button>
+    <div class="feedback-botoes">
+      <button class="btn btn-claro btn-ouvir-peq" id="ouvir-feedback">🔊 Ouvir explicação</button>
+      <button class="btn btn-azul btn-grande" id="btn-continuar">Continuar ▶</button>
+    </div>
   </div>
 </section>
 
@@ -291,6 +301,7 @@ h2 b { color: var(--azul); font-weight: 800; }
   <div class="placar"><span id="res-acertos"></span><small id="res-total"></small></div>
   <p class="sub" id="res-msg"></p>
   <p class="envio" id="res-envio"></p>
+  <button class="btn btn-claro btn-ouvir-peq" id="ouvir-resultado">🔊 Ouvir resultado</button>
   <button class="btn btn-branco btn-gigante" id="btn-proximo-prof">Próximo profissional ▶</button>
 </section>
 
@@ -346,7 +357,7 @@ h2 b { color: var(--azul); font-weight: 800; }
    Depois de mudar este arquivo, rode gerar-apk.bat de novo.
    ============================================================ */
 window.APP_CONFIG = {
-  versao: '5.1.0',
+  versao: '5.2.0',
 
 
   // Endereço do Apps Script que grava as respostas na planilha.
@@ -552,9 +563,43 @@ window.PERGUNTAS = [
     try { if (ehNativo) window.Capacitor.nativePromise('TextToSpeech', 'stop', {}).catch(() => {}); else speechSynthesis.cancel(); } catch (e) {}
   }
 
+  /* ---------------- botões de ouvir em todas as telas ---------------- */
+  const textoDe = (el) => (el ? el.innerText || el.textContent || '' : '').replace(/\s+/g, ' ').trim();
+  const visivel = (el) => el && el.offsetParent !== null && !el.classList.contains('escondido');
+  function ligarOuvir(id, montarTexto) { $(id).onclick = () => { const t = montarTexto(); if (t) falar(t); }; }
+
+  ligarOuvir('ouvir-inicio', () => {
+    const obra = textoDe($('obra-nome')).replace(/^[^A-Za-zÀ-ú0-9]+/, '');
+    return 'Treinamento Qualidade na Obra.' + (obra ? ' Obra: ' + obra + '.' : '') + ' Toque em Começar para responder.';
+  });
+  ligarOuvir('ouvir-cad', () => {
+    const passoEl = document.querySelector('.passo.ativo');
+    if (!passoEl) return '';
+    const partes = [textoDe(passoEl.querySelector('h2'))];
+    const opcoes = [...passoEl.querySelectorAll('.grade button')].map(textoDe).filter(Boolean);
+    if (opcoes.length) partes.push('Opções: ' + opcoes.join('; ') + '.');
+    passoEl.querySelectorAll('.lista-dicas li').forEach((li) => partes.push(textoDe(li).replace(/^[^A-Za-zÀ-ú"]+/, '')));
+    const erro = passoEl.querySelector('.erro');
+    if (visivel(erro) && textoDe(erro)) partes.push(textoDe(erro));
+    partes.push('Depois toque em ' + textoDe($('cad-proximo')).replace(/[▶◀]/g, '').trim() + '.');
+    return partes.join(' ');
+  });
+  ligarOuvir('ouvir-feedback', () => textoDe($('feedback-titulo')).replace(/^[✔✘]\s*/, '') + ' ' + textoDe($('feedback-expl')));
+  ligarOuvir('ouvir-resultado', () => textoDe($('res-titulo')) + ' Você acertou ' + textoDe($('res-acertos')) + ' de ' + PERGUNTAS.length + ' perguntas. ' + textoDe($('res-msg')));
+
+  /* ---------------- tarja de versão ---------------- */
+  (function () {
+    // GitHub Pages informa quando o arquivo foi publicado (Last-Modified).
+    const d = new Date(document.lastModified);
+    const publicado = !isNaN(d) && Date.now() - d.getTime() > 60000;
+    const data = publicado ? d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).replace(',', ' às') : '';
+    $('tarja-versao').textContent = 'Versão ' + CFG.versao + (data ? ' · atualizado em ' + data : '');
+  })();
+
   /* ---------------- navegação ---------------- */
   let telaAtual = 'tela-inicio';
   function mostrar(id) {
+    calar();
     document.querySelectorAll('.tela').forEach((t) => t.classList.toggle('ativa', t.id === id));
     telaAtual = id;
   }
@@ -639,6 +684,7 @@ window.PERGUNTAS = [
     passo = 0; mostrarPasso(); mostrar('tela-cadastro');
   }
   function mostrarPasso() {
+    calar();
     document.querySelectorAll('.passo').forEach((p) => p.classList.toggle('ativo', p.dataset.passo === PASSOS[passo]));
     $('cad-passos').innerHTML = PASSOS.map((_, i) => '<i class="' + (i <= passo ? 'feito' : '') + '"></i>').join('');
     const ultimo = PASSOS[passo] === 'pronto';
