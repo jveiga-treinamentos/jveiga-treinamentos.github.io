@@ -278,9 +278,9 @@ h2 b { color: var(--azul); font-weight: 800; }
   <div class="passo" data-passo="pronto">
     <h2 id="txt-pronto"></h2>
     <ul class="lista-dicas">
-      <li>📺 Assista ao vídeo na TV com atenção.</li>
-      <li>🔑 Quando aparecer a SENHA na TV, toque no desenho igual aqui.</li>
-      <li>👆 Depois, toque na resposta que você acha certa.</li>
+      <li>📺 Assista ao vídeo inteiro na TV com atenção.</li>
+      <li>✅ Quando o vídeo terminar, toque em "Já assisti, começar".</li>
+      <li>👆 Responda as perguntas tocando na resposta que você acha certa.</li>
     </ul>
   </div>
 
@@ -289,20 +289,18 @@ h2 b { color: var(--azul); font-weight: 800; }
   </div>
 </section>
 
-<!-- ============ OLHE PARA A TV (espera do desafio) ============ -->
+<!-- ============ ASSISTA AO VÍDEO (antes das perguntas) ============ -->
 <section id="tela-tv" class="tela tela-azul">
   <div class="topo topo-tv">
     <button class="btn btn-escuro" id="btn-sair">✕ Sair</button>
-    <div class="trilha" id="trilha"></div>
-    <span class="selo-branco" id="tv-desafio"></span>
   </div>
   <div class="tv-icone">📺</div>
-  <h1 class="tv-titulo">Olhe para a TV</h1>
-    <p class="sub">Quando aparecer o <b>DESAFIO</b> na TV, toque aqui:</p>
-    <button class="btn btn-claro" id="btn-responder">Responder ›</button>
+  <h1 class="tv-titulo">Assista ao vídeo na TV</h1>
+  <p class="sub">Quando o vídeo <b>terminar</b>, toque no botão para responder as <b id="tv-qtd"></b> perguntas.</p>
+  <button class="btn btn-claro" id="btn-responder">Já assisti, começar ›</button>
 </section>
 
-<!-- ============ PERGUNTA (por cima do vídeo) ============ -->
+<!-- ============ PERGUNTA (depois do vídeo) ============ -->
 <section id="tela-pergunta" class="tela tela-clara">
   <div class="perg-topo">
     <span class="selo" id="perg-num"></span>
@@ -349,7 +347,7 @@ h2 b { color: var(--azul); font-weight: 800; }
       <input id="adm-tablet" type="text" placeholder="Ex.: Tablet 1">
     </label>
     <p id="adm-db-status"></p>
-    <label class="check"><input type="checkbox" id="adm-teste"> Modo teste neste aparelho (marca a senha certa com um ponto; as respostas vão marcadas como TESTE)</label>
+    <label class="check"><input type="checkbox" id="adm-teste"> Modo teste neste aparelho (as respostas vão marcadas como TESTE)</label>
     <div class="adm-botoes">
       <button class="btn btn-azul" id="adm-salvar">Salvar</button>
       <button class="btn btn-claro" id="adm-enviar">📤 Enviar pendentes agora</button>
@@ -380,7 +378,7 @@ h2 b { color: var(--azul); font-weight: 800; }
    Depois de mudar este arquivo, rode gerar-apk.bat de novo.
    ============================================================ */
 window.APP_CONFIG = {
-  versao: '4.3.0',
+  versao: '5.0.0',
 
 
   // Endereço do Apps Script que grava as respostas na planilha.
@@ -416,11 +414,11 @@ window.APP_CONFIG = {
 <script>
 /* ============================================================
    DESAFIOS E PERGUNTAS DO TREINAMENTO
-  O vídeo passa na TV. Antes de cada pergunta aparece na TV uma
-  cartela "DESAFIO". No tablet, a pessoa toca em "Responder"
-  para abrir a(s) pergunta(s) daquele desafio.
+   O vídeo passa inteiro na TV. Depois, no tablet, a pessoa toca
+   em "Já assisti, começar" e responde todas as perguntas em
+   sequência, na ordem desta lista.
 
-  - DESAFIOS: ordem do vídeo e título de cada desafio.
+   - DESAFIOS: só organizam as perguntas por assunto (não travam nada).
    - PERGUNTAS: certa = resposta certa; erradas = as outras.
      (O app embaralha a ordem para cada pessoa.)
    - Se mudar/adicionar perguntas aqui, mude também o script do
@@ -505,13 +503,14 @@ window.PERGUNTAS = [
 </script>
 <script>
 /* Treinamento Qualidade na Obra — Jeronimo da Veiga
-   O vídeo passa na TV. No tablet: cadastro -> "olhe para a TV" -> senha do desafio ->
-   pergunta(s) -> ... -> resultado -> envio ao Google Forms (com fila sem internet). */
+   O vídeo passa inteiro na TV. No tablet: cadastro -> "assista ao vídeo" -> todas as
+   perguntas em sequência -> resultado -> envio ao Google Forms (com fila sem internet). */
 (function () {
   'use strict';
 
   const CFG = window.APP_CONFIG;
   const PERGUNTAS = window.PERGUNTAS;
+  const NOTA_APROVACAO = 60; // % mínimo de acertos para ser aprovado
   const DESAFIOS = window.DESAFIOS;
   const $ = (id) => document.getElementById(id);
   const ehNativo = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -750,26 +749,22 @@ window.PERGUNTAS = [
 
   const primeiroNome = (n) => (n || '').split(' ')[0];
 
-  /* ---------------- olhe para a TV + senha ---------------- */
-  let desafioAtual = null;
-
+  /* ---------------- assista ao vídeo ---------------- */
   function embaralhar(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
   function abrirTV() {
-    desafioAtual = DESAFIOS.find((d) => !S.desafiosFeitos[d.n]);
-    if (!desafioAtual) { mostrarResultado(); return; }
-    $('tv-desafio').textContent = desafioAtual.n === DESAFIOS.length ? 'Desafio final' : 'Desafio ' + desafioAtual.n + ' de ' + DESAFIOS.length;
-    $('trilha').innerHTML = DESAFIOS.map((d) => '<i class="' + (S.desafiosFeitos[d.n] ? 'feito' : d === desafioAtual ? 'atual' : '') + '"></i>').join('');
-    $('btn-responder').onclick = () => abrirPerguntas(desafioAtual);
+    if (PERGUNTAS.every((p) => S.respostas[p.id])) { mostrarResultado(); return; }
+    $('tv-qtd').textContent = PERGUNTAS.length;
+    $('btn-responder').onclick = () => abrirPerguntas();
     mostrar('tela-tv');
   }
 
   /* ---------------- perguntas ---------------- */
   let filaPerg = [], pergAtual = null;
 
-  function abrirPerguntas(d) {
-    filaPerg = PERGUNTAS.filter((p) => p.desafio === d.n && !S.respostas[p.id]);
-    if (!filaPerg.length) { concluirDesafio(); return; }
+  function abrirPerguntas() {
+    filaPerg = PERGUNTAS.filter((p) => !S.respostas[p.id]);
+    if (!filaPerg.length) { mostrarResultado(); return; }
     mostrarPergunta(filaPerg.shift());
   }
 
@@ -815,22 +810,15 @@ window.PERGUNTAS = [
     fb.classList.remove('escondido', 'ok', 'nok'); fb.classList.add(acertou ? 'ok' : 'nok');
     $('feedback-titulo').textContent = acertou ? '✔ Isso aí!' : '✘ Não é bem assim.';
     $('feedback-expl').textContent = pergAtual.explicacao;
-    const ultimoDesafio = desafioAtual.n === DESAFIOS[DESAFIOS.length - 1].n;
-    $('btn-continuar').textContent = filaPerg.length ? 'Próxima pergunta ▶' : (ultimoDesafio ? 'Ver meu resultado ▶' : 'Pronto, voltar para a TV ▶');
+    $('btn-continuar').textContent = filaPerg.length ? 'Próxima pergunta ▶' : 'Ver meu resultado ▶';
   }
 
   $('btn-continuar').onclick = () => {
     calar();
     if (filaPerg.length) { mostrarPergunta(filaPerg.shift()); return; }
-    concluirDesafio();
-  };
-
-  function concluirDesafio() {
-    S.desafiosFeitos[desafioAtual.n] = true;
     pergAtual = null;
-    if (DESAFIOS.every((d) => S.desafiosFeitos[d.n])) mostrarResultado();
-    else abrirTV();
-  }
+    mostrarResultado();
+  };
 
   document.addEventListener('visibilitychange', () => { if (document.hidden) calar(); });
 
@@ -860,11 +848,11 @@ window.PERGUNTAS = [
     });
     salvarFila(fila().concat([reg]));
 
-    $('res-titulo').textContent = (acertos >= Math.ceil(total * 0.7) ? 'Parabéns, ' : 'Valeu, ') + primeiroNome(S.nome) + '!';
+    $('res-titulo').textContent = (acertos >= Math.ceil(total * NOTA_APROVACAO / 100) ? 'Parabéns, ' : 'Valeu, ') + primeiroNome(S.nome) + '!';
     $('res-acertos').textContent = acertos;
     $('res-total').textContent = 'de ' + total + ' certas';
     $('res-msg').textContent = acertos === total ? 'Gabaritou! Qualidade é o trabalho de cada um.'
-      : acertos >= Math.ceil(total * 0.7) ? 'Mandou bem! Na dúvida, pergunte sempre.'
+      : acertos >= Math.ceil(total * NOTA_APROVACAO / 100) ? 'Mandou bem! Na dúvida, pergunte sempre.'
       : 'Vale rever os pontos com o seu encarregado. Na dúvida, pergunte!';
     $('res-envio').textContent = '⏳ Enviando suas respostas...';
     mostrar('tela-resultado');
