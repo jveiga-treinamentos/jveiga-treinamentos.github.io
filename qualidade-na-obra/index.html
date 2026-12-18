@@ -357,7 +357,7 @@ h2 b { color: var(--azul); font-weight: 800; }
    Depois de mudar este arquivo, rode gerar-apk.bat de novo.
    ============================================================ */
 window.APP_CONFIG = {
-  versao: '5.2.0',
+  versao: '5.3.0',
 
 
   // Endereço do Apps Script que grava as respostas na planilha.
@@ -543,49 +543,98 @@ window.PERGUNTAS = [
   setInterval(() => { if (fila().length) enviarFila(); }, 60000);
 
   /* ---------------- leitura em voz alta ---------------- */
-  function falar(texto) {
+  // Áudios gravados (voz do Mestre Nivaldo) ficam em qualidade-na-obra/audio/<nome>.mp3
+  // (lista em audio/ROTEIRO.md). Se um arquivo não existir, aquele trecho é lido pela voz do aparelho.
+  const PASTA_AUDIO = 'audio/';
+  const FALAS = {
+    'inicio': 'Olá! Este é o treinamento Qualidade na Obra. Toque em Começar para responder.',
+    'cad-obra': 'Em qual obra você está? Toque no nome da sua obra.',
+    'cad-nome': 'Qual é o seu nome completo? Escreva o nome e o sobrenome e toque em Próximo.',
+    'cad-nascimento': 'Qual é a sua data de nascimento? Escreva o dia, o mês e o ano, e toque em Próximo.',
+    'cad-funcao': 'Qual é a sua função? Toque na sua função. Se ela não estiver na lista, toque em Outra e escreva.',
+    'cad-empresa': 'Você trabalha para quem? Toque em Jeronimo da Veiga ou em Empreiteira.',
+    'cad-pronto': 'Tudo certo! Agora é só tocar na resposta que você acha certa. Se quiser, toque em Ouvir pergunta. No fim, você vê quantas acertou. Toque em Estou pronto para começar.',
+    'letra-a': 'Letra A.', 'letra-b': 'Letra B.', 'letra-c': 'Letra C.', 'letra-d': 'Letra D.', 'letra-e': 'Letra E.',
+    'acertou': 'Isso aí!',
+    'errou': 'Não é bem assim.',
+    'resultado-gabaritou': 'Gabaritou! Qualidade é o trabalho de cada um.',
+    'resultado-aprovado': 'Mandou bem! Na dúvida, pergunte sempre.',
+    'resultado-rever': 'Vale rever os pontos com o seu encarregado. Na dúvida, pergunte!'
+  };
+  let vezLeitura = 0, audioAtual = null;
+
+  function falarWebTrecho(texto, depois) {
+    try {
+      const u = new SpeechSynthesisUtterance(texto); u.lang = 'pt-BR'; u.rate = 0.95;
+      u.onend = depois;
+      speechSynthesis.speak(u);
+    } catch (e) { depois(); }
+  }
+  function falarTrecho(texto, depois) {
     const C = window.Capacitor;
     if (ehNativo && C.nativePromise) {
-      C.nativePromise('TextToSpeech', 'stop', {}).catch(() => {});
-      return C.nativePromise('TextToSpeech', 'speak', { text: texto, lang: 'pt-BR', rate: 0.95, pitch: 1.0, volume: 1.0, category: 'playback' })
-        .catch(() => falarWeb(texto));
+      C.nativePromise('TextToSpeech', 'speak', { text: texto, lang: 'pt-BR', rate: 0.95, pitch: 1.0, volume: 1.0, category: 'playback' })
+        .then(depois, () => falarWebTrecho(texto, depois));
+      return;
     }
-    falarWeb(texto);
+    falarWebTrecho(texto, depois);
   }
-  function falarWeb(texto) {
-    try {
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(texto); u.lang = 'pt-BR'; u.rate = 0.95;
-      speechSynthesis.speak(u);
-    } catch (e) {}
+  // Lê uma sequência de trechos: [{ arq: 'p1.mp3', texto: '...' }]. Sem arquivo, usa a voz do aparelho.
+  function tocar(trechos) {
+    calar();
+    const vez = ++vezLeitura;
+    let i = 0;
+    const prox = () => {
+      if (vez !== vezLeitura || i >= trechos.length) return;
+      const t = trechos[i++];
+      const porVoz = () => { if (vez !== vezLeitura) return; if (t.texto) falarTrecho(t.texto, prox); else prox(); };
+      if (!t.arq) { porVoz(); return; }
+      const a = new Audio(PASTA_AUDIO + t.arq); audioAtual = a;
+      let caiu = false; const cair = () => { if (!caiu) { caiu = true; porVoz(); } };
+      a.onended = prox; a.onerror = cair;
+      const tentativa = a.play(); if (tentativa && tentativa.catch) tentativa.catch(cair);
+    };
+    prox();
   }
+  const fala = (nome, texto) => ({ arq: nome + '.mp3', texto: texto || FALAS[nome] });
+  function falar(texto) { tocar([{ texto }]); }
   function calar() {
+    vezLeitura++;
+    if (audioAtual) { try { audioAtual.onended = audioAtual.onerror = null; audioAtual.pause(); } catch (e) {} audioAtual = null; }
     try { if (ehNativo) window.Capacitor.nativePromise('TextToSpeech', 'stop', {}).catch(() => {}); else speechSynthesis.cancel(); } catch (e) {}
   }
 
   /* ---------------- botões de ouvir em todas as telas ---------------- */
   const textoDe = (el) => (el ? el.innerText || el.textContent || '' : '').replace(/\s+/g, ' ').trim();
   const visivel = (el) => el && el.offsetParent !== null && !el.classList.contains('escondido');
-  function ligarOuvir(id, montarTexto) { $(id).onclick = () => { const t = montarTexto(); if (t) falar(t); }; }
+  function ligarOuvir(id, montarTrechos) { $(id).onclick = () => { const t = montarTrechos(); if (t && t.length) tocar(t); }; }
 
-  ligarOuvir('ouvir-inicio', () => {
-    const obra = textoDe($('obra-nome')).replace(/^[^A-Za-zÀ-ú0-9]+/, '');
-    return 'Treinamento Qualidade na Obra.' + (obra ? ' Obra: ' + obra + '.' : '') + ' Toque em Começar para responder.';
-  });
+  ligarOuvir('ouvir-inicio', () => [fala('inicio')]);
   ligarOuvir('ouvir-cad', () => {
     const passoEl = document.querySelector('.passo.ativo');
-    if (!passoEl) return '';
+    if (!passoEl) return [];
+    const trechos = [fala('cad-' + passoEl.dataset.passo, textoDoPasso(passoEl))];
+    const erro = passoEl.querySelector('.erro');
+    if (visivel(erro) && textoDe(erro)) trechos.push({ texto: textoDe(erro) });
+    return trechos;
+  });
+  // Texto do passo para a voz do aparelho (lê também as opções que estão na tela).
+  function textoDoPasso(passoEl) {
     const partes = [textoDe(passoEl.querySelector('h2'))];
     const opcoes = [...passoEl.querySelectorAll('.grade button')].map(textoDe).filter(Boolean);
     if (opcoes.length) partes.push('Opções: ' + opcoes.join('; ') + '.');
     passoEl.querySelectorAll('.lista-dicas li').forEach((li) => partes.push(textoDe(li).replace(/^[^A-Za-zÀ-ú"]+/, '')));
-    const erro = passoEl.querySelector('.erro');
-    if (visivel(erro) && textoDe(erro)) partes.push(textoDe(erro));
     partes.push('Depois toque em ' + textoDe($('cad-proximo')).replace(/[▶◀]/g, '').trim() + '.');
     return partes.join(' ');
+  }
+  ligarOuvir('ouvir-feedback', () => {
+    if (!pergAtual || !S || !S.respostas[pergAtual.id]) return [];
+    return [fala(S.respostas[pergAtual.id].acertou ? 'acertou' : 'errou'), fala(pergAtual.id + '-explicacao', pergAtual.explicacao)];
   });
-  ligarOuvir('ouvir-feedback', () => textoDe($('feedback-titulo')).replace(/^[✔✘]\s*/, '') + ' ' + textoDe($('feedback-expl')));
-  ligarOuvir('ouvir-resultado', () => textoDe($('res-titulo')) + ' Você acertou ' + textoDe($('res-acertos')) + ' de ' + PERGUNTAS.length + ' perguntas. ' + textoDe($('res-msg')));
+  ligarOuvir('ouvir-resultado', () => [
+    { texto: textoDe($('res-titulo')) + ' Você acertou ' + textoDe($('res-acertos')) + ' de ' + PERGUNTAS.length + ' perguntas.' },
+    fala('resultado-' + tipoResultado)
+  ]);
 
   /* ---------------- tarja de versão ---------------- */
   (function () {
@@ -780,10 +829,16 @@ window.PERGUNTAS = [
     mostrar('tela-pergunta');
   }
 
+  // Arquivo de cada alternativa: p1-certa.mp3, p1-errada1.mp3, p1-errada2.mp3...
+  const arqAlternativa = (p, txt) => p.id + (txt === p.certa ? '-certa' : '-errada' + (p.erradas.indexOf(txt) + 1));
   $('btn-ouvir').onclick = () => {
     if (!pergAtual) return;
-    const ops = pergAtual.ordem.map((t, i) => 'ABCDE'[i] + ': ' + t + '.').join(' ');
-    falar(pergAtual.texto + ' ' + ops);
+    const trechos = [fala(pergAtual.id, pergAtual.texto)];
+    pergAtual.ordem.forEach((t, i) => {
+      trechos.push(fala('letra-' + 'abcde'[i]));
+      trechos.push(fala(arqAlternativa(pergAtual, t), t));
+    });
+    tocar(trechos);
   };
 
   function responder(botao, txt) {
@@ -818,7 +873,7 @@ window.PERGUNTAS = [
   };
 
   /* ---------------- resultado + envio ---------------- */
-  let timerVolta = null;
+  let timerVolta = null, tipoResultado = 'rever';
   function mostrarResultado() {
     const total = PERGUNTAS.length;
     const acertos = PERGUNTAS.filter((p) => S.respostas[p.id] && S.respostas[p.id].acertou).length;
@@ -842,9 +897,8 @@ window.PERGUNTAS = [
     $('res-titulo').textContent = (acertos >= Math.ceil(total * NOTA_APROVACAO / 100) ? 'Parabéns, ' : 'Valeu, ') + primeiroNome(S.nome) + '!';
     $('res-acertos').textContent = acertos;
     $('res-total').textContent = 'de ' + total + ' certas';
-    $('res-msg').textContent = acertos === total ? 'Gabaritou! Qualidade é o trabalho de cada um.'
-      : acertos >= Math.ceil(total * NOTA_APROVACAO / 100) ? 'Mandou bem! Na dúvida, pergunte sempre.'
-      : 'Vale rever os pontos com o seu encarregado. Na dúvida, pergunte!';
+    tipoResultado = acertos === total ? 'gabaritou' : acertos >= Math.ceil(total * NOTA_APROVACAO / 100) ? 'aprovado' : 'rever';
+    $('res-msg').textContent = FALAS['resultado-' + tipoResultado];
     $('res-envio').textContent = '⏳ Enviando suas respostas...';
     mostrar('tela-resultado');
     S = null;
